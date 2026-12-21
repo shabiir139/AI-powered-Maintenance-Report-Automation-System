@@ -1,0 +1,33 @@
+# Render Blueprint for MaintainAI Backend (FastAPI + Docker)
+# Deploy from: https://dashboard.render.com/blueprints
+# Database: Supabase PostgreSQL (use the Session Pooler URI on port 5432)
+# Frontend: Vercel (set VITE_API_BASE_URL to https://<your-render-service>.onrender.com/api/v1)
+
+services:
+  - type: web
+    name: maintainai-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false # Paste Supabase Session Pooler URI (postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require)
+      - key: CORS_ORIGINS
+        sync: false # Paste your Vercel production URL (e.g. https://maintainai.vercel.app)
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+      - key: ML_ARTIFACT_DIR
+        value: /app/data/ml_artifacts
+      - key: LLM_PROVIDER
+        value: auto
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

@@ -44,6 +44,19 @@ class Settings(BaseSettings):
     ml_drift_silhouette_min: float = 0.15
     ml_hourly_downtime_cost_usd: float = 450.0
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Normalize postgres:// or postgresql:// URIs (Supabase/Render) for psycopg v3."""
+        if not isinstance(value, str):
+            return value
+        cleaned = value.strip()
+        if cleaned.startswith("postgres://"):
+            return cleaned.replace("postgres://", "postgresql+psycopg://", 1)
+        if cleaned.startswith("postgresql://"):
+            return cleaned.replace("postgresql://", "postgresql+psycopg://", 1)
+        return cleaned
+
     @field_validator("upload_dir", "ml_artifact_dir", mode="before")
     @classmethod
     def coerce_path(cls, value: str | Path) -> Path:
