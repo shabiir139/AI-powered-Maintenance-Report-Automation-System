@@ -1,0 +1,32 @@
+// MaintainAI Power BI DAX Measures
+// Assumes table name: MaintainAI_Issues
+
+Total Issues =
+COUNTROWS(MaintainAI_Issues)
+
+Total Downtime (Hours) =
+SUM(MaintainAI_Issues[downtime_hours])
+
+Estimated Downtime Cost (USD) =
+SUM(MaintainAI_Issues[estimated_cost_usd])
+
+Recurring Issues =
+CALCULATE(
+    COUNTROWS(MaintainAI_Issues),
+    MaintainAI_Issues[is_recurring] = TRUE()
+)
+
+Recurrence Rate % =
+DIVIDE([Recurring Issues], [Total Issues], 0)
+
+MTTR (Hours) =
+AVERAGE(MaintainAI_Issues[downtime_hours])
+
+Critical Issues =
+CALCULATE(
+    COUNTROWS(MaintainAI_Issues),
+    MaintainAI_Issues[severity] = "critical"
+)
+
+Unique Affected Assets =
+DISTINCTCOUNT(MaintainAI_Issues[equipment_id])
